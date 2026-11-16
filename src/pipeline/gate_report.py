@@ -5,6 +5,10 @@ Works on the rendered file, not the plan:
   - Whisper transcript of the final audio vs the script, word diffs  -> gate/transcript-diff.txt
   - integrated loudness / true peak                                   -> gate/report.json
   - format check (resolution, duration)
+  - blank parchment (> 0.5 s) and frozen picture (> 4 s) spans               -> report.json "picture"
+  - layout problems: overlaps, half-hidden labels, cut-off objects          -> gate/layout.json
+  - voice takes that kept a word error (Chatterbox voice-report.json)      -> report.json "voice"
+  - "flawless": all of the above clean (required for long videos)
 
 Usage: .venv/bin/python src/pipeline/gate_report.py projects/<slug> [--vertical]
 """
@@ -74,8 +78,62 @@ def main():
     report["transcript"] = {"script_words": len(A), "diff_count": len(diffs), "file": str(gate / "transcript-diff.txt")}
     wav.unlink(missing_ok=True)
 
+    # Blank parchment and frozen picture, measured on the final file (4 frames a second, small greyscale)
+    report["picture"] = picture_scan(video, report["format"]["duration"], a.vertical)
+
+    # Layout: overlaps, half-hidden labels, objects cut off at the frame edge (plays every composition)
+    root = Path(__file__).resolve().parents[2]
+    p = sh(["node", str(root / "src" / "render" / "layout_check.cjs"), str(proj), "0.2"])
+    lay = json.loads((gate / "layout.json").read_text()) if (gate / "layout.json").exists() else None
+    report["layout"] = {"problems": len(lay) if lay is not None else None, "file": str(gate / "layout.json"),
+                        "error": p.stderr[-300:] if lay is None else ""}
+
+    # Voice takes that kept a word error (written by scripts/chatterbox_tts.py)
+    vr = proj / "audio" / "voice-report.json"
+    if vr.exists():
+        v = json.loads(vr.read_text())
+        bad = [f"scene-{sid}: {x['errors']}" for sid, l in v.items() for x in l if x["errors"] or x["odd_length"]]
+        report["voice"] = {"engine": "chatterbox", "sentences": sum(len(l) for l in v.values()), "flagged": bad}
+    else:
+        report["voice"] = {"engine": "kokoro (no per-sentence check)", "flagged": []}
+
+    # Flawless = what the long-video rules in .claude/skills/daily-batch/SKILL.md require
+    report["flawless"] = {
+        "layout": report["layout"]["problems"] == 0,
+        "no_blank": not report["picture"]["blank"],
+        "no_long_holds": not report["picture"]["holds"],
+        "voice": report["voice"]["engine"] == "chatterbox" and not report["voice"]["flagged"],
+        "loudness": report["loudness"]["ok"], "format": report["format"]["ok"]}
+    report["flawless"]["all"] = all(report["flawless"].values())
+
     (gate / "report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
+
+
+def picture_scan(video, duration, vertical, fps=4, blank_s=0.5, hold_s=4.0, end_card_s=8.0):
+    """Spans where the frame is empty parchment (> blank_s) or does not change at all (> hold_s).
+    The last end_card_s seconds (end card) are allowed to hold."""
+    import numpy as np
+    w, h = (90, 160) if vertical else (160, 90)
+    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps={fps},scale={w}:{h},format=gray",
+                        "-f", "rawvideo", "-"], capture_output=True, check=False)
+    f = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w).astype(np.int16)
+    ink = np.array([(np.abs(x - np.median(x)) > 22).mean() for x in f])
+    still = np.r_[False, np.abs(np.diff(f, axis=0)).mean(axis=(1, 2)) < 0.15]
+
+    def spans(mask, min_s):
+        out, start = [], None
+        for i, m in enumerate(list(mask) + [False]):
+            if m and start is None:
+                start = i
+            elif not m and start is not None:
+                a, b = start / fps, i / fps
+                if b - a >= min_s and a < duration - end_card_s:
+                    out.append([round(a, 2), round(b, 2)])
+                start = None
+        return out
+
+    return {"blank": spans(ink < 0.002, blank_s), "holds": spans(still, hold_s)}
 
 
 if __name__ == "__main__":

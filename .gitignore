@@ -1,5 +1,6 @@
 node_modules/
 .venv/
+.venv-tts/
 __pycache__/
 *.pyc
 projects/
@@ -16,3 +17,4 @@ models/
 !scripts/whisper_transcribe.py
 !scripts/generate_subtitles.py
 !scripts/download_models.py
+!scripts/chatterbox_tts.py

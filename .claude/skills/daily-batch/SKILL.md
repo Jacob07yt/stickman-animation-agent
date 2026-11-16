@@ -22,21 +22,28 @@ If `channel/topics-log.md` shows the previous long day's video was not delivered
 Order of work on a long day: long video first, then the Short. Deliver each item as soon as it passes the gate, so a run
 that hits a usage limit still delivers what finished. Never deliver anything that scored below 90.
 
-**High-quality long video rules** (the long video gets the run's time and attention):
+**High-quality long video rules** (the long video gets the run's time and attention; it must be flawless):
 - Research shortlists 5 long ideas; build only the best one.
-- Sample-check two scenes (the hook and the busiest map/diagram scene) before building the rest.
-- Up to 3 gate rounds instead of 2. Passing needs 90+ **and** an empty fix list: no text or label overlaps, nothing cut
-  off at the frame edge, no blank parchment over 0.5 s under narration, no static hold over 4 s, and every claim two-sourced
-  or attributed in the voice itself. Fix the checker's "optional" items too.
-- If it still is not clean after 3 rounds, do not upload it; record why, and the next run makes the long video instead.
+- Voice: Chatterbox narrator with every sentence checked (step 3.2). Zero flagged sentences.
+- Sample-check two scenes (the hook and the busiest map/diagram scene) with `node src/render/layout_check.cjs` and a
+  look at the frames before building the rest.
+- Before the full render, `node src/render/layout_check.cjs projects/<slug>` must report **0 problems**: no overlapping
+  text, no label half-hidden under a card or box, no person/ship covered by text, nothing cut off at the frame edge.
+  Fix the scene and re-run until it is clean. Never "fix" a finding by hiding the label for good if the viewer needs it.
+- Passing the gate needs 90+ from the checker **and** `gate/report.json` `"flawless": {"all": true}` (layout 0, no
+  blank parchment over 0.5 s, no frozen picture over 4 s outside the end card, no flagged voice sentence, loudness and
+  format OK) **and** an empty checker fix list, "optional" items included. Every claim two-sourced or attributed aloud.
+- Up to 3 gate rounds. If it is still not flawless after 3 rounds, do not upload it; record why, and the next run makes
+  the long video instead.
 
 ## 0. Setup (every run)
 
 ```bash
 cd <repo> && git fetch origin channel-video-ideas && git checkout channel-video-ideas && git pull --ff-only
-test -x .venv/bin/python && test -f models/kokoro/voices.npz && test -d node_modules/gsap || bash src/pipeline/setup.sh
+test -x .venv/bin/python && test -f models/kokoro/voices.npz && test -d node_modules/gsap && .venv-tts/bin/python -c 'import chatterbox' 2>/dev/null || bash src/pipeline/setup.sh
 ```
-`src/pipeline/setup.sh` installs the Python venv (kokoro-onnx, faster-whisper), downloads the Kokoro model and runs
+`src/pipeline/setup.sh` installs the Python venv (kokoro-onnx, faster-whisper), the Chatterbox narrator venv `.venv-tts`
+(PyTorch, a few minutes the first time), downloads the Kokoro model and runs
 `npm install --ignore-scripts`. Chromium/Playwright and ffmpeg are preinstalled.
 
 Read `channel/topics-log.md`. Never repeat a topic or angle listed there.
@@ -71,9 +78,17 @@ format reference. The script must:
 
 Project folder: `projects/<slug>/` (gitignored). For each video:
 1. `video-project.json`, `characters/*.json` (reuse `examples/cuban-missile-crisis/characters` style).
-2. Voice: `.venv/bin/python scripts/kokoro_tts.py --script scripts/narration-script.json --output audio --voice bm_fable`
+2. Voice (the channel narrator, long videos and Shorts):
+   `../../.venv-tts/bin/python ../../scripts/chatterbox_tts.py --script scripts/narration-script.json --output audio --strict`
+   (run inside the project folder). It speaks each sentence in the narrator voice (`assets/voices/narrator.wav`),
+   transcribes every take and redoes any take with a wrong, missing or extra word, then writes `audio/voice-report.json`.
+   About 6-8 s of computer time per second of speech: a 7-min video takes about an hour, so start it early and build
+   scenes meanwhile with Kokoro timings only if needed. Exit code 2 = a sentence is still wrong: reword that sentence
+   in the script (simpler words, spell names as they sound in `channel/pronunciations.json`) and rerun with `--scenes`.
+   Fallback only if Chatterbox cannot be installed: Kokoro `bm_fable` (then the video cannot count as flawless).
 3. Timestamps: `.venv/bin/python scripts/whisper_transcribe.py --audio-dir audio --output timestamps`
 4. Compare the transcript with the script (names, numbers); fix wording that is misread and regenerate that scene.
+   Listen-check: every scene's `voice-report.json` entries have no errors and no odd_length.
 5. Write `scenes.py` with the sketch kit (`src/sketch/kit.py`), modelled on `examples/cuban-missile-crisis/scenes.py`:
    every cue keyed to a word time via `Words`; constant brand (parchment, ink, Caveat, faction colours);
    change the picture every 1.5-4 s; big text readable on a phone (min 44 px on 1080 wide, 56 px on Shorts).
@@ -88,7 +103,8 @@ No background music unless the owner adds it later.
 
 ## 4. Quality gate (role: quality checker - one Agent per video, on the finished file)
 
-Run `.venv/bin/python src/pipeline/gate_report.py projects/<slug>` (add `--vertical` for Shorts), then spawn the checker
+Run `.venv/bin/python src/pipeline/gate_report.py projects/<slug>` (add `--vertical` for Shorts). It also runs the layout
+checker, the blank/frozen-picture scan and the voice report, and sets `"flawless"`. Then spawn the checker
 agent with: the report, `gate/frames.png`, `gate/transcript-diff.txt`, the script, `sources.md` and the playbook
 checklist. It must view the frame sheet, verify each item and return a score out of 100 with evidence and a fix list.
 - 90 or more: pass.

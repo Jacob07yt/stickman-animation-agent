@@ -18,7 +18,10 @@ One rule is absolute: **nothing gets posted until the quality checker passes it.
   only then are the videos scheduled at their suggested release times.
 - **Cadence (from 13 Nov 2026):** 1 Short every day, and 1 high-quality long video every 3 days (long days are
   15 Nov 2026 and every 3rd day after: 18, 21, 24 Nov ...). A long video is only done when the checker's fix list is
-  empty, not just when it scores 90.
+  empty, not just when it scores 90. Long videos must be **flawless**: `gate_report.py` `"flawless": {"all": true}`
+  (automatic layout check 0 problems, no blank or frozen picture, every narration sentence verified).
+- **Voice (from 16 Nov 2026):** Chatterbox narrator (`scripts/chatterbox_tts.py`, voice `assets/voices/narrator.wav`,
+  a natural re-voicing of the original bm_fable narrator) for long videos and Shorts, every sentence checked by Whisper.
 - Applies to every video from the Cuban Missile Crisis onward (that video was posted as-is) until the owner says otherwise.
 Add a rule here every time something goes wrong, so the same mistake never happens twice.
 
