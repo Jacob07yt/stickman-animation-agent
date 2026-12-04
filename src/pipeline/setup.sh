@@ -19,4 +19,5 @@ if [ ! -x .venv-tts/bin/python ] || ! .venv-tts/bin/python -c "import chatterbox
     .venv-tts/bin/pip install -q chatterbox-tts faster-whisper "setuptools<81"
   fi
 fi
+bash src/doc3d/fetch_assets.sh   # 3D reconstruction assets (characters, HDR skies)
 echo "setup ok"

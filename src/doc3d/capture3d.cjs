@@ -25,9 +25,11 @@ function serve() {
   const url = `http://127.0.0.1:${server.address().port}/${path.relative(ROOT, path.resolve(html))}`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  page.on('pageerror', e => console.error('page error:', e.message));
+  page.on('pageerror', e => { console.error('page error:', e.message); process.exit(2); });
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('console:', m.text().slice(0, 300)); });
+  page.on('requestfailed', r => console.error('failed:', r.url()));
   await page.goto(url);
-  await page.waitForFunction(() => window.__timelines, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__timelines, null, { timeout: 300000 });
   await page.evaluate(() => document.fonts.ready);
   const dur = +(await page.evaluate(() => document.body.dataset.duration));
   const seek = (t) => page.evaluate(t => window.__timelines.doc.seek(t), t);
