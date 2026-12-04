@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>3D reconstruction practice</title>
+<link rel="stylesheet" href="../../src/doc3d/page.css">
+<script type="importmap">{ "imports": { "three": "../../node_modules/three/build/three.module.js", "three/addons/": "../../node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<div id="stage"></div><div id="vig"></div><canvas id="grain" width="480" height="270"></canvas>
+<div id="overlay"></div><div id="hud"></div><div id="cap"></div><div class="bar t"></div><div class="bar b"></div>
+<script type="module">
+import { createDoc, THREE, C, mat, box, wing, pavilion, tree, city, person, walkPose, liftTruck, setBoom, scooter, displayCase } from '../../src/doc3d/engine.js';
+
+const D = createDoc({ duration: 24 });
+const { scene } = D;
+
+// ------------------------------------------------------------ the set: a museum palace around a courtyard, city around it
+D.add(city({ seed: 11 }));
+const museum = new THREE.Group(); D.add(museum);
+museum.add(box(300, 0.3, 200, C.pave, 0, 0, -5));                                     // courtyard paving
+const north = wing({ w: 230, d: 22, h: 18 }); north.position.set(0, 0, -90); museum.add(north);
+const west = wing({ w: 150, d: 22, h: 18 }); west.rotation.y = Math.PI / 2; west.position.set(-130, 0, -5); museum.add(west);
+const east = wing({ w: 150, d: 22, h: 18 }); east.rotation.y = Math.PI / 2; east.position.set(130, 0, -5); museum.add(east);
+for (const [x, z] of [[-130, -90], [130, -90], [-130, 80], [130, 80]]) { const p = pavilion(30, 24); p.position.set(x, 0, z); museum.add(p); }
+const atrium = box(34, 12, 34, mat(C.glass, { transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.1 }), 0, 0.3, 0); museum.add(atrium);
+for (const [x, z] of [[-40, 40], [40, 40], [-40, -40], [40, -40]]) museum.add(box(14, 0.6, 14, C.grass, x, 0.3, z));
+for (let z = -80; z <= 90; z += 18) museum.add(tree(168, z, 1.1));                     // street trees on the east side
+// red highlight for the target wing
+const redMat = new THREE.MeshStandardMaterial({ color: C.red, transparent: true, opacity: 0.78, emissive: C.red, emissiveIntensity: 0.25, roughness: 0.6 });
+const eastMats = []; east.traverse(o => { if (o.isMesh) eastMats.push([o, o.material]); });
+const highlight = (on) => eastMats.forEach(([o, m]) => { o.material = on ? redMat : m; });
+
+// street action: lift truck, workers, scooters
+const truck = liftTruck(14); truck.rotation.y = Math.PI; D.add(truck);
+const crew = [person(), person()]; crew.forEach(p => D.add(p));
+const riders = [scooter(C.white), scooter(0x2b2f36)]; riders.forEach(s => D.add(s));
+const riderPeople = riders.map(() => { const p = person({ helmet: true }); const j = p.userData.j; j.hipL.rotation.x = j.hipR.rotation.x = -1.5; j.knL.rotation.x = j.knR.rotation.x = 1.5; j.shL.rotation.x = j.shR.rotation.x = -1.2; return p; });
+riders.forEach((s, i) => { riderPeople[i].position.set(-0.2, -0.15, 0); riderPeople[i].rotation.y = -Math.PI / 2; s.add(riderPeople[i]); });
+const basketCrew = [person(), person()]; basketCrew.forEach((p, i) => { p.position.set(0, -1.6, i ? 0.35 : -0.35); p.rotation.y = -Math.PI / 2; truck.userData.basket.add(p); });
+
+// blueprint plate, far from the city
+const bp = new THREE.Group(); bp.position.set(0, 0, 5000); D.add(bp);
+const paper = new THREE.Mesh(new THREE.PlaneGeometry(900, 600), new THREE.MeshBasicMaterial({ color: C.paper })); paper.rotation.x = -Math.PI / 2; bp.add(paper);
+const grid = new THREE.GridHelper(900, 60, 0x9fb5c9, 0xd4dde6); grid.position.y = 0.05; bp.add(grid);
+const blue = new THREE.MeshBasicMaterial({ color: C.blueprint });
+const strip = (x1, z1, x2, z2, t = 1.6) => { const L = Math.hypot(x2 - x1, z2 - z1), m = new THREE.Mesh(new THREE.BoxGeometry(L + t, 0.2, t), blue); m.position.set((x1 + x2) / 2, 0.3, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); bp.add(m); };
+const rect = (cx, cz, w, d, t) => { const a = cx - w / 2, b = cx + w / 2, c = cz - d / 2, e = cz + d / 2; strip(a, c, b, c, t); strip(b, c, b, e, t); strip(b, e, a, e, t); strip(a, e, a, c, t); };
+rect(0, -90, 230, 22); rect(-130, -5, 22, 150); rect(130, -5, 22, 150);
+for (const [x, z] of [[-130, -90], [130, -90], [-130, 80], [130, 80]]) rect(x, z, 30, 30);
+rect(0, 0, 34, 34);
+for (let z = -70; z <= 60; z += 13) { rect(130, z, 18, 11, 0.7); }                            // rooms in the east wing
+const route = new THREE.CatmullRomCurve3([[330, 200], [240, 140], [175, 60], [158, 8], [141, 0], [128, -20], [128, -48]].map(([x, z]) => new THREE.Vector3(x, 0.4, z)));
+const routeGeo = new THREE.TubeGeometry(route, 200, 1.4, 6, false);
+const routeLine = new THREE.Mesh(routeGeo, new THREE.MeshBasicMaterial({ color: C.red })); bp.add(routeLine);
+const routeDot = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), new THREE.MeshBasicMaterial({ color: C.red })); bp.add(routeDot);
+
+// gallery interior, far away
+const hall = new THREE.Group(); hall.position.set(0, 0, -5000); D.add(hall);
+const pq = document.createElement('canvas'); pq.width = pq.height = 256; { const c = pq.getContext('2d');
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? '#9a7854' : '#8c6c4a'; c.save(); c.translate(i * 32, j * 32); c.fillRect(0, 0, 32, 32); c.restore(); } }
+const pqt = new THREE.CanvasTexture(pq); pqt.wrapS = pqt.wrapT = THREE.RepeatWrapping; pqt.repeat.set(4, 20); pqt.colorSpace = THREE.SRGBColorSpace;
+hall.add(box(14, 0.2, 70, new THREE.MeshStandardMaterial({ map: pqt, roughness: 0.55 }), 0, 0, 0));
+const paint = (seed) => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96; const c = cv.getContext('2d'), r = Math.sin(seed) * 0.5 + 0.5;
+  const gr = c.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, `hsl(${30 + r * 40},35%,${55 + r * 15}%)`); gr.addColorStop(1, `hsl(${20 + r * 60},30%,30%)`); c.fillStyle = gr; c.fillRect(0, 0, 128, 96);
+  c.fillStyle = `hsla(${r * 360},25%,25%,0.6)`; c.beginPath(); c.ellipse(64 + r * 30 - 15, 60, 22, 30, 0, 0, Math.PI * 2); c.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); };
+let k = 0;
+for (const s of [-1, 1]) {
+  hall.add(box(0.6, 10, 70, 0x7e2f2a, s * 7.3, 0, 0));
+  hall.add(box(0.7, 0.6, 70, 0xc9a54e, s * 7.0, 6.6, 0));                               // gilded moulding
+  for (let z = -30; z <= 30; z += 7.5) {
+    hall.add(box(0.2, 3.4, 4.6, mat(0xc9a54e, { metalness: 0.5, roughness: 0.35 }), s * 6.95, 2.6, z));
+    const pnt = box(0.1, 2.8, 4.0, paint(k++), s * 6.82, 2.9, z); hall.add(pnt);
+  }
+}
+const vault = new THREE.Mesh(new THREE.CylinderGeometry(7.3, 7.3, 70, 32, 1, true, Math.PI / 2, Math.PI), mat(0xe9dcc0, { side: THREE.DoubleSide }));
+vault.rotation.x = Math.PI / 2; vault.position.y = 10; hall.add(vault);
+hall.add(box(14, 10, 0.6, 0x7e2f2a, 0, 0, -35)); hall.add(box(5, 7, 0.4, mat(0xc9a54e, { metalness: 0.5, roughness: 0.35 }), 0, 0, -34.6));
+const win = box(4, 5, 0.3, new THREE.MeshBasicMaterial({ color: 0xfff7e6 }), 0, 3, 34.9); hall.add(win);
+for (const z of [-20, 0, 20]) { const l = new THREE.PointLight(0xffe2b8, 90, 40, 1.6); l.position.set(0, 8.5, z); hall.add(l); }
+const cases = [-14, 0, 14].map(z => { const c = displayCase(); c.position.set(0, 0, z); hall.add(c); return c; });
+const thieves = [person(), person()]; thieves.forEach(p => hall.add(p));
+const caseGlass = cases[1].userData.glass, glassMat = caseGlass.material;
+
+const lerp = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k));
+const typed = (s, k) => s.slice(0, Math.floor(s.length * Math.min(1, k)));
+
+// ------------------------------------------------------------ labels
+const lbEast = D.label('EAST GALLERY', [141, 22, -10], { dx: -260, dy: -150 });
+const lbEntry = D.label('ENTRY POINT', [141, 0.5, 5000], { dx: 120, dy: -120, style: 'dark' });
+const lbCase = D.label('CASE 2 · CROWN JEWELS', [0, 1.6, -5000], { dx: 160, dy: -170 });
+
+// ------------------------------------------------------------ shots (hard cuts every 3-4 s, like the reference)
+D.shot(0, 4.5, {
+  setup() { highlight(false); },
+  update(lt) {
+    D.cam([{ pos: [-560, 360, 560], look: [0, 0, 0] }, { pos: [-430, 280, 420], look: [20, 0, -10] }], lt / 4.5, x => x);
+    D.caption(`${typed('SUNDAY  09:28', lt / 1.2)}<small>${lt > 1.3 ? typed('THE CITY CENTRE', (lt - 1.3) / 1) : ''}</small>`);
+  } });
+D.shot(4.5, 8, {
+  setup() { highlight(false); },
+  update(lt) {
+    D.cam([{ pos: [420, 170, 300], look: [130, 10, -10] }, { pos: [330, 120, 150], look: [130, 10, -10] }], lt / 3.5);
+    highlight(lt > 0.9); lbEast.show = lt > 1.2 ? 1 : 0;
+  } });
+D.shot(8, 11.5, {
+  update(lt) {
+    D.cam([{ pos: [120, 520, 5060], look: [120, 0, 5000] }, { pos: [140, 430, 5030], look: [140, 0, 5000] }], lt / 3.5, x => x);
+    const k = Math.min(1, Math.max(0, (lt - 0.4) / 2.0)), n = Math.floor(k * 200);
+    routeGeo.setDrawRange(0, Math.max(6, n * 36)); const p = route.getPoint(Math.max(0.001, k)); routeDot.position.set(p.x, 0.6, p.z);
+    lbEntry.show = lt > 2.0 ? 1 : 0;
+  } });
+D.shot(11.5, 15, {
+  setup() { setBoom(truck, 0); highlight(false); },
+  update(lt) {
+    const z = lerp(70, 0, lt / 2.2); truck.position.set(150, 0, z);
+    truck.traverse(o => { if (o.geometry && o.geometry.type === 'CylinderGeometry') o.rotation.y = -z * 0.8; });
+    crew.forEach((p, i) => { p.position.set(156 + i * 1.4, 0, lerp(40, 6 + i * 1.5, (lt - 0.6) / 2.6)); p.rotation.y = Math.PI; walkPose(p, lt * 7 + i, lt < 3.2 ? 1 : 0); });
+    D.cam([{ pos: [168, 1.5, 34], look: [151, 3, 10] }, { pos: [165, 1.7, 26], look: [150, 3.5, 4] }], lt / 3.5, x => x);
+    D.hud(`<span class="rec">●</span> REC  09:${String(30 + Math.floor(lt)).padStart(2, '0')}`);
+  } });
+D.shot(15, 18.5, {
+  setup() { truck.position.set(150, 0, 0); crew.forEach(p => p.position.y = -100); highlight(false); },
+  update(lt) {
+    setBoom(truck, lerp(0, 0.75, lt / 2.4));
+    D.cam([{ pos: [166, 2.5, 22], look: [146, 6, 0] }, { pos: [160, 12.5, 14], look: [143, 10.5, 0] }], lt / 3.5);
+  } });
+D.shot(18.5, 21.5, {
+  setup() { caseGlass.material = glassMat; },
+  update(lt) {
+    D.cam([{ pos: [-4.5, 2.2, -5000 + 9], look: [0, 1.4, -5000] }, { pos: [-3.2, 1.9, -5000 + 6], look: [0, 1.2, -5000] }], lt / 3, x => x);
+    thieves.forEach((p, i) => { p.position.set(-1.1 + i * 2.2, 0, lerp(26, 1.6, lt / 1.8) + i * 0.6); p.rotation.y = Math.PI; walkPose(p, lt * 11 + i * 2, lt < 1.9 ? 1.5 : 0); });
+    if (lt > 1.9) { caseGlass.material = redMat; lbCase.show = 1; }
+    const s = 4 * 60 + 12 + Math.floor(lt); D.hud(`00:0${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+  } });
+D.shot(21.5, 24, {
+  setup() { setBoom(truck, 0.1); highlight(false); },
+  update(lt) {
+    riders.forEach((s, i) => { s.position.set(154 + i * 2.2, 0, lerp(10, 170, lt / 2.5) + i * 4); s.rotation.y = -Math.PI / 2; });
+    const zf = lerp(10, 170, lt / 2.5);
+    D.cam([{ pos: [164, 2.2, zf + 14], look: [155, 1, zf] }, { pos: [190, 22, zf + 40], look: [155, 0, zf] }, { pos: [300, 150, 330], look: [150, 0, 120] }], lt / 2.5);
+    D.caption(`${lt > 0.6 ? typed('7 MINUTES', (lt - 0.6) / 0.6) : ''}`);
+  } });
+D.done();
+</script></body></html>
