@@ -9,7 +9,7 @@ One rule is absolute: **nothing gets posted until the quality checker passes it.
 ## Channel decisions (Quiklee, from 4 Dec 2026)
 
 - **Channel:** Quiklee (formerly Stick to History; same YouTube channel, id `UCLOpclrnjmeaMmeNV2HvzdQ`).
-  Niche: **real crime** told in hand-drawn stick-figure animation: heists, cons, frauds, prison escapes, gangsters,
+  Niche: **real crime** told as animation (not hand-drawn; the new look is being set from the owner's reference video): heists, cons, frauds, prison escapes, gangsters,
   spies, cold cases, famous trials and the mistakes that got people caught.
 - **Quality over speed.** The channel competes on depth, accuracy and craft, never on volume. A video that is not ready
   is held, not shipped. Never shorten research, skip a gate round or cut a fix to meet the schedule.
@@ -18,7 +18,7 @@ One rule is absolute: **nothing gets posted until the quality checker passes it.
 - **Competitor study works from what is visible in search** (titles, views, dates, lengths, thumbnails, descriptions, chapters).
   Do not download other channels' videos. Use links or files the owner provides when available.
 - **Brand:** dark case-board accents (charcoal `#22252b`, chalk `#f3efe6`, evidence red `#d23b2c`, tape yellow `#f2c230`)
-  around the hand-drawn ink characters and Caveat lettering. Logo: the fingerprint Q (`channel/branding/`).
+  around the characters and lettering. Logo: the fingerprint Q (`channel/branding/`).
   Every long video ends on the Quiklee end card (`kit.end_card()`). The animation style may change once the owner's
   reference video has been studied; until then keep the rigged characters in `src/sketch/rig.py` for people.
 - **Approval:** nightly uploads are private. The owner approves a batch by replying **approved1** in that night's session;
