@@ -33,6 +33,7 @@ def s01():
 {text("t_oct", 880, 130, "OCTOBER", 110)}{text("t_year", 1180, 130, "1962", 110, SU)}
 {text("t_sub", 960, 215, "13 days. The closest the world ever came to nuclear war.", 56, INK2, 400)}
 {text("t_school", 960, 140, "The story you probably know...", 60, INK2, 400)}
+{nuke("t_nuke", 960, 640, 1.3)}
 <g id="scene" filter="url(#rough)">
   {table("table", 960, 760)}
   {flag("fus", "us", 330, 250, 1.2)}{flag("fsu", "su", 1520, 260, 1.2)}
@@ -49,8 +50,9 @@ def s01():
 prep("#table, #fus, #fsu, #jfk, #khr, #stare, #stick");
 fadeIn("#t_oct", 0.0, 0.5); pop("#t_year", {w("1962")}, 0.5);
 fadeIn("#t_sub", {w("13")}, 0.6);
-fadeOut("#t_oct, #t_year, #t_sub", {w("and") - 0.3}, 0.3);
-fadeIn("#t_school", {w("probably")}, 0.5);
+pop("#t_nuke", {w("nuclear") - 0.1}, 0.4); wobble("#t_nuke", {w("before")}, 2, 3);
+fadeOut("#t_oct, #t_year, #t_sub, #t_nuke", {w("and") - 0.3}, 0.3);
+fadeIn("#t_school", {w("and") - 0.1}, 0.4);
 drawIn("#table", {w("know")}, 0.7);
 drawIn("#fus", {w("kennedy") - 0.3}, 0.5); drawIn("#jfk", {w("kennedy") - 0.2}, 0.8);
 drawIn("#fsu", {w("khrushchev") - 0.3}, 0.5); drawIn("#khr", {w("khrushchev") - 0.2}, 0.8);
@@ -59,7 +61,7 @@ zoom(1400, 420, 1.9, {w("khrushchev", 2) - 0.3}, 0.5);
 blink("#khr", {w("blinks")});
 tl.fromTo("#sweat", {{ opacity: 0 }}, {{ opacity: 1, y: "+=30", duration: 0.6 }}, {w("blinks") + 0.2});
 zoom(960, 540, 1.0, {w("america") - 0.2}, 0.35);
-pop("#t_win", {w("america")}, 0.35);
+fadeOut("#t_school", {w("america") - 0.25}, 0.2); pop("#t_win", {w("america")}, 0.35);
 fadeOut("#scene, #t_school", {w("end") - 0.15}, 0.2);
 stampIn("#t_end", {w("end") - 0.05});
 fadeOut("#t_end", {w("except") - 0.05}, 0.15);
@@ -180,7 +182,7 @@ def s05():
 {datecard("date59", "JANUARY", "1959")}
 {card("bop", 60, 50, 680, 110, [("Bay of Pigs, 1961", INK)], size=64)}
 {boats}
-{stamp("failed", 960, 980, "FAILED", SU, 90)}
+{stamp("failed", 640, 1000, "FAILED", SU, 90)}
 <g id="pages" opacity="0">{"".join(f'<rect x="{290 + i*6}" y="{612 - i*14}" width="240" height="280" fill="#fff" stroke="{INK}" stroke-width="3" transform="rotate(-6 400 760)"/>' for i in range(5))}</g>
 {letter("plans", 400, 760, "CIA PLANS", "", 1.0, -6, US)}
 {text("angry", 620, 400, "America: not happy", 56, USD)}'''
@@ -197,12 +199,13 @@ drawIn("#supp", {w("soviet")}, 0.6); fadeIn("#supp_t", {w("support")}, 0.3);
 fadeIn("#angry", {w("america")}, 0.3); wobble("#angry", {w("happy")}, 2, 3);
 fadeOut("#angry, #date59", {w("1961") - 0.3}, 0.2);
 pop("#bop", {w("1961")}, 0.4);
+fadeOut("#maplabels text:nth-of-type(3)", {w("invasion") - 0.6}, 0.2);
 tl.set("#b0, #b1, #b2", {{ opacity: 1 }}, {w("invasion") - 0.4});
 move("#b0, #b1, #b2", {w("invasion") - 0.4}, 0, -140, 1.6, "power1.out");
 tl.to("#b0, #b1, #b2", {{ rotation: 35, y: "+=60", opacity: 0, duration: 0.6, stagger: 0.1 }}, {w("failed")});
 stampIn("#failed", {w("failed") + 0.1});
 fadeOut("#failed, #bop", {w("cia", 2) - 0.3}, 0.2);
-pop("#plans", {w("cia", 2)}, 0.4);
+fadeOut("#seanames", {w("cia", 2) - 0.3}, 0.2); pop("#plans", {w("cia", 2)}, 0.4); fadeIn("#maplabels text:nth-of-type(3)", {w("cia", 2)}, 0.3);
 tl.fromTo("#pages", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.2 }}, {w("plotting")});
 tl.fromTo("#pages rect", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.1, stagger: 0.18 }}, {w("plotting")});
 '''
@@ -277,7 +280,7 @@ tl.to("#count text:nth-of-type(1)", {{ opacity: 1, duration: 0.2 }}, {w("missile
 tl.to("#count text:nth-of-type(2)", {{ opacity: 1, duration: 0.2 }}, {w("warheads")});
 tl.to("#count text:nth-of-type(3)", {{ opacity: 1, duration: 0.2 }}, {w("40")});
 fadeOut("#count", {w("keep")}, 0.3);
-pop("#gag", {w("winter") - 0.3}, 0.5);
+fadeOut("#atlabels", {w("winter") - 0.4}, 0.2); pop("#gag", {w("winter") - 0.3}, 0.5);
 wobble("#soldier", {w("gear")}, 3, 4);
 drawIn("#stick", {w("somewhere") - 0.4}, 0.4);
 '''
@@ -296,7 +299,7 @@ def s08():
 {flashes}
 <circle id="ring1" cx="980" cy="815" r="760" fill="none" stroke="{SU}" stroke-width="6" stroke-dasharray="22 16" opacity="0"/>
 <g id="kpanel" opacity="0"><rect x="160" y="160" width="1600" height="760" rx="30" fill="{BG}" stroke="{INK}" stroke-width="6"/>
-  {person("jfk", 520, 640, 1.4, "jfk", arms=HOLD, face="flat", hidden=False)}
+  {person("jfk", 520, 600, 1.4, "jfk", arms=HOLD, face="flat", hidden=False)}
   {photo("photo", 1150, 520, 1.6, hidden=False)}
   {magnifier("mag", 1000, 450, 1.2, hidden=False)}
 </g>
@@ -310,11 +313,11 @@ tl.set("#plane", {{ opacity: 1 }}, {w("american") - 0.2});
 move("#plane", {w("american") - 0.2}, 2300, 0, 3.6, "none");
 tl.to("[id^='fl']", {{ opacity: 0.9, duration: 0.05, stagger: 0.15, yoyo: true, repeat: 1 }}, {w("photos") - 0.4});
 fadeOut("#date", {w("two") - 0.3}, 0.2);
-pop("#kpanel", {w("two")}, 0.5);
+fadeOut("#maplabels, #seanames, #legend", {w("two") - 0.1}, 0.2); pop("#kpanel", {w("two")}, 0.5);
 tl.to("#mag", {{ x: "+=80", y: "+=40", duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut" }}, {w("pictures")});
 tl.to("#photo text", {{ scale: 1.25, transformOrigin: "50% 50%", duration: 0.2, yoyo: true, repeat: 1 }}, {w("missile")});
 blink("#jfk", {w("sites") + 0.2});
-fadeOut("#kpanel", {w("missiles") - 0.2}, 0.3);
+fadeOut("#kpanel", {w("missiles") - 0.2}, 0.3); fadeIn("#maplabels, #legend", {w("missiles")}, 0.3);
 show("#dc", {w("missiles")}, 0.3);
 tl.fromTo("#ring1", {{ opacity: 0, scale: 0.1, svgOrigin: "980 815" }}, {{ opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }}, {w("reach")});
 pop("#min", {w("minutes") - 0.1}, 0.3);
@@ -332,7 +335,7 @@ def s09():
   {person("rfk", 520, 560, 1.25, "rfk")}
   {person("jfk", 960, 540, 1.35, "jfk", arms="M-30,-20 L-58,40 M30,-20 L58,40")}
   {person("gen", 1400, 560, 1.3, "general", arms="M-30,-20 L-58,40 M30,-20 L90,-30")}
-  {table("table", 960, 800, 1.3)}
+  {table("table", 960, 890, 1.3)}
   {bubble("b_bomb", 1330, 300, "BOMB THEM!", 56, tail="right")}
   {bubble("b_inv", 1330, 300, "...then INVADE!", 56, tail="right")}
   {bubble("b_q", 1000, 260, "What does Khrushchev do next?", 50)}
@@ -389,17 +392,17 @@ tl.to("#usa, #cuba", {{ strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut"
 tl.to("#usa, #cuba", {{ fillOpacity: 1, duration: 0.6 }}, 0.8);
 fadeIn("#maplabels, #seanames", 1.0, 0.5); fadeIn("#legend", 1.2, 0.4); fadeIn("#dc", 1.3, 0.4);
 pop("#date", {w("october")}, 0.45);
-pop("#tv", {w("kennedy") - 0.1}, 0.5);
+fadeOut("#seanames", {w("kennedy") - 0.3}, 0.2); pop("#tv", {w("kennedy") - 0.1}, 0.5);
 wobble("#tvjfk .arms", {w("told")}, 4, -10, "30px -20px");
 tl.fromTo("#m1, #m2, #m3", {{ opacity: 0, y: "+=30" }}, {{ opacity: 1, y: "-=30", duration: 0.35, stagger: 0.15, ease: "back.out(2)" }}, {w("missiles") - 0.2});
 tl.fromTo("#ring1", {{ opacity: 0, scale: 0.1, svgOrigin: "980 815" }}, {{ opacity: 1, scale: 1, duration: 0.7, ease: "power2.out" }}, {w("missiles") + 0.3});
 tl.fromTo("#ring2", {{ opacity: 0, scale: 0.1, svgOrigin: "980 815" }}, {{ opacity: 0.6, scale: 1, duration: 0.8, ease: "power2.out" }}, {w("missiles") + 0.6});
 fadeIn("#rangelabel", {w("missiles") + 1.1}, 0.3);
-fadeOut("#tv", {w("navy") - 0.2}, 0.3);
+fadeOut("#tv", {w("navy") - 0.2}, 0.3); fadeIn("#seanames", {w("navy")}, 0.3);
 tl.fromTo(".ship[id^='us']", {{ opacity: 0, y: "-=60" }}, {{ opacity: 1, y: "+=60", duration: 0.5, stagger: 0.12, ease: "power2.out" }}, {w("navy")});
 show("#qline", {w("navy") + 0.4}, 0.8); fadeIn("#qlabel", {w("navy") + 1.0}, 0.4);
 fadeOut("#date", {w("quarantine") - 0.4}, 0.2);
-pop("#w_q", {w("quarantine")}, 0.4);
+fadeOut("#maplabels text:nth-of-type(1), #dc", {w("quarantine") - 0.3}, 0.2); pop("#w_q", {w("quarantine")}, 0.4);
 fadeIn("#w_b", {w("blockade")}, 0.4);
 tl.to("#w_b text", {{ fill: "{SU}", duration: 0.2 }}, {w("war")});
 '''
@@ -429,14 +432,14 @@ gsap.set("#ring1", {{ opacity: 1 }}); gsap.set("#ring2", {{ opacity: 0.6 }});
 tl.to("#su1", {{ x: "-=400", duration: {w("stopped") - 0.2}, ease: "power1.out" }}, 0);
 tl.to("#su2", {{ x: "-=470", duration: {w("stopped") - 0.2}, ease: "power1.out" }}, 0);
 tl.to("#su3", {{ x: "-=450", duration: {w("stopped") - 0.2}, ease: "power1.out" }}, 0);
-zoom(1560, 900, 1.6, {w("line") - 0.3}, 1.6);
-pop("#breath", {w("world")}, 0.4); fadeOut("#breath", {w("october") - 0.4}, 0.2);
+fadeOut("#qlabel, #rangelabel", {w("line") - 0.4}, 0.2); zoom(1560, 900, 1.6, {w("line") - 0.3}, 1.6);
+fadeOut("#dc", {w("world") - 0.3}, 0.2); pop("#breath", {w("world")}, 0.4); fadeOut("#breath", {w("october") - 0.4}, 0.2); fadeIn("#dc", {w("october") - 0.2}, 0.3);
 pop("#date", {w("october")}, 0.4);
 tl.to("#su1 .hull, #su2 .hull, #su3 .hull", {{ scaleX: function (i, el) {{ return -gsap.getProperty(el, "scaleX"); }}, duration: 0.35, ease: "power2.inOut" }}, {w("turned") - 0.1});
 tl.to("#su1, #su2, #su3", {{ x: "+=700", duration: 3.0, ease: "power1.in" }}, {w("around")});
 zoom(960, 540, 1.0, {w("we") - 0.4}, 0.6);
 fadeOut("#date", {w("we") - 0.3}, 0.2);
-pop("#eyeq", {w("we") + 0.1}, 0.45);
+fadeOut("#maplabels, #seanames, #rangelabel, #dc, #legend, #qlabel", {w("we") - 0.1}, 0.25); pop("#eyeq", {w("we") + 0.1}, 0.45);
 tl.to("#lid", {{ scaleY: 1, duration: 0.12, yoyo: true, repeat: 1 }}, {w("blinked")});
 '''
     build("11", svg, js, lines=False)
@@ -450,7 +453,7 @@ def s12():
 {progress("prog", 960, 240, "Missiles in Cuba: nearly ready...", 700)}
 <g id="un" opacity="0">
   <rect width="1920" height="1080" fill="{BG}"/><rect width="1920" height="1080" fill="url(#lines)"/>
-  <ellipse cx="960" cy="1000" rx="900" ry="120" fill="#cfdbe8" stroke="{INK}" stroke-width="5"/>
+  <ellipse cx="960" cy="1050" rx="900" ry="120" fill="#cfdbe8" stroke="{INK}" stroke-width="5"/>
   {card("untitle", 560, 40, 800, 110, [("UNITED NATIONS - OCT 25", INK)], size=60, hidden=False)}
   {easel("easel", 960, 520, 1.1, hidden=False)}
   {person("usamb", 450, 640, 1.25, "stevenson", arms=POINT_R, hidden=False)}
@@ -463,7 +466,7 @@ gsap.set("#map, #legend, #maplabels, #seanames, #dc, #qline, #qlabel, #m1, #m2, 
 gsap.set("#ring1", {{ opacity: 1 }}); gsap.set("#ring2", {{ opacity: 0.6 }});
 zoom(980, 820, 1.7, 0.0, 1.2);
 bob("#m1, #m2, #m3", {w("still")}, 3, 10);
-pop("#prog", {w("racing") - 0.2}, 0.35);
+fadeOut("#maplabels", {w("racing") - 0.4}, 0.2); pop("#prog", {w("racing") - 0.2}, 0.35);
 tl.to("#prog .fill", {{ scaleX: 0.85, duration: 1.6, ease: "power1.out" }}, {w("racing")});
 zoom(960, 540, 1.0, {w("next") - 0.3}, 0.4);
 fadeOut("#prog", {w("next") - 0.3}, 0.2);
@@ -516,6 +519,9 @@ tl.to("#knot .k", {{ scale: 1.9, duration: 1.2, ease: "power2.in" }}, {w("tighte
 shake({w("get")}, 2);
 tl.to("#tug", {{ opacity: 0.25, duration: 0.3 }}, {w("offer") - 0.2});
 pop("#offer", {w("offer")}, 0.45);
+tl.fromTo("#offer text:nth-of-type(2)", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.3 }}, {w("america") - 0.1});
+tl.to("#offer text:nth-of-type(1)", {{ scale: 1.06, transformOrigin: "50% 50%", duration: 0.25, yoyo: true, repeat: 1 }}, {w("remove")});
+tl.to("#offer text:nth-of-type(2)", {{ scale: 1.08, transformOrigin: "50% 50%", duration: 0.25, yoyo: true, repeat: 1 }}, {w("never")});
 '''
     build("13", svg, js)
 
@@ -526,8 +532,8 @@ def s14():
     svg = f'''
 {radio("radio", 420, 560, 1.4)}
 {text("mosr", 420, 360, "Moscow Radio", 60, SUD)}
-{letter("l1", 1180, 600, "Letter #1", "no invasion", 0.9, -8)}
-{letter("l2", 1500, 600, "Message #2", "+ Turkey!", 0.9, 8)}
+{letter("l1", 1060, 560, "Letter #1", "no invasion", 0.9, -8)}
+{letter("l2", 1620, 560, "Message #2", "+ Turkey!", 0.9, 8)}
 {person("jfk", 1340, 720, 1.2, "jfk", arms="M-30,-20 L-110,-60 M30,-20 L110,-60", face="open")}
 {text("q", 1340, 300, "?", 140, SU)}
 {text("bs1", 960, 470, "BLACK SATURDAY", 150, SU)}
@@ -541,9 +547,9 @@ tl.to("#l2 text:last-of-type", {{ scale: 1.3, transformOrigin: "50% 50%", durati
 fadeOut("#radio, #mosr", {w("same") - 0.2}, 0.3);
 drawIn("#jfk", {w("and") - 0.2}, 0.6);
 pop("#l1", {w("and")}, 0.35);
-move("#l1", {w("same")}, -60, -40, 0.4); move("#l2", {w("same")}, 60, -40, 0.4);
 pop("#q", {w("everything")}, 0.3); wobble("#jfk", {w("wrong")}, 2, 4);
 darken({w("historians") - 0.3}, 0.8, 0.8);
+fadeOut("#l1, #l2, #jfk, #q", {w("black") - 0.1}, 0.2);
 tl.to("#bs1, #bs2", {{ opacity: 0, duration: 0.01 }}, 0);
 stampIn("#bs1", {w("black")}); fadeIn("#bs2", {w("saturday") + 0.2}, 0.4);
 tl.set("#bs1, #bs2", {{ attr: {{ "data-front": 1 }} }}, 0);
@@ -611,6 +617,7 @@ def s16():
 {card("nocon", 120, 380, 560, 110, [("No contact with Moscow", SU)], size=54)}
 {thermometer("therm", 1640, 700, 1.3)}
 {text("hot", 1640, 480, "boiling hot", 56, "#f3e9d8")}
+{text("started", 960, 110, "Has the war already started?", 60, SU)}
 <g id="torp" transform="translate(960,560)" opacity="0"><rect x="-200" y="-34" width="400" height="68" rx="34" fill="#7f8a8f" stroke="{INK}" stroke-width="5"/>
   <path d="M200,0 l40,-34 v68 Z" fill="#7f8a8f" stroke="{INK}" stroke-width="5"/>
   <text x="-10" y="16" text-anchor="middle" font-family="Cav" font-weight="700" font-size="50" fill="{GOLD}">NUCLEAR</text></g>
@@ -630,7 +637,8 @@ shake({w("charges") + 0.4}, 3);
 pop("#nocon", {w("contact") - 0.2}, 0.4);
 pop("#therm", {w("boiling") - 0.2}, 0.35); fadeIn("#hot", {w("hot")}, 0.3);
 tl.fromTo("#therm .mercury", {{ scaleY: 0.3, transformOrigin: "50% 100%" }}, {{ scaleY: 2.2, duration: 1.4, ease: "power1.in" }}, {w("boiling")});
-fadeOut("#nocon, #therm, #hot", {w("on") - 0.3}, 0.3);
+pop("#started", {w("whether") - 0.1}, 0.4); wobble("#started", {w("started")}, 2, 3);
+fadeOut("#nocon, #therm, #hot, #started", {w("on") - 0.3}, 0.3);
 zoom(960, 700, 1.5, {w("torpedo") - 0.6}, 0.8);
 pop("#torp", {w("torpedo")}, 0.4);
 tl.to("#alarm", {{ opacity: 0.25, duration: 0.25, yoyo: true, repeat: 3 }}, {w("nuclear")});
@@ -655,7 +663,7 @@ def s17():
   <path id="spot" d="M1360,-20 L1100,1080 L1620,1080 Z" fill="url(#spot)" opacity="0"/>
 </g>
 {card("acc", 560, 40, 800, 100, [("according to accounts decades later", INK2)], size=48)}
-{card("rule", 460, 960, 1000, 100, [("launch needed the senior officers to agree", "#f3e9d8")], size=48, bg="#2c343c", stroke="#f3e9d8")}
+{card("rule", 460, 40, 1000, 100, [("launch needed the senior officers to agree", "#f3e9d8")], size=48, bg="#2c343c", stroke="#f3e9d8")}
 <g id="surface" opacity="0"><rect width="1920" height="1080" fill="#5f8aa0"/><rect width="1920" height="380" fill="#e8eef0"/>
   <path d="M0,380 Q60,365 120,380 T240,380 T360,380 T480,380 T600,380 T720,380 T840,380 T960,380 T1080,380 T1200,380 T1320,380 T1440,380 T1560,380 T1680,380 T1800,380 T1920,380" fill="none" stroke="{INK}" stroke-width="5"/>
   {submarine_icon("sub", 960, 800, 1.5, c="#6d6f6a", hidden=False)}</g>
@@ -694,28 +702,31 @@ def s18():
 <rect x="960" width="960" height="1080" fill="#3b3f46" id="darkside" opacity="0"/>
 <line id="split" x1="960" y1="0" x2="960" y2="1080" stroke="{INK}" stroke-width="6" opacity="0"/>
 {text("pub", 480, 110, "PUBLIC", 80, USD)}{text("sec", 1440, 110, "IN SECRET", 80, GOLD)}
-{person("jfk", 480, 520, 1.25, "jfk", arms="M-30,-20 L-58,40 M30,-20 L80,-60")}
+{person("jfk", 480, 520, 1.25, "jfk", label="", arms="M-30,-20 L-58,40 M30,-20 L80,-60")}
+{text("jfkname", 300, 560, "JFK", 48, USD)}
 {podium("pod", 480, 700, 1.1)}
 {letter("l1", 640, 330, "Letter #1", "no invasion", 0.6, 8)}
 {card("pubdeal", 120, 870, 720, 160, [("Remove the missiles,", INK), ("and we won't invade Cuba", USD)], size=50)}
 {desk_lamp("lamp", 1440, 260, 0.9)}
 {person("rfk", 1220, 620, 1.2, "rfk", arms="M-30,-20 L-58,40 M30,-20 L90,10", lc="#c9d8f0")}
 {person("dob", 1680, 620, 1.2, "dobrynin", arms="M30,-20 L58,40 M-30,-20 L-90,10", lc="#f0c9c4")}
-{card("tk", 1140, 840, 600, 130, [("Turkey missiles go too...", INK), ("in a few months", INK2)], size=48)}
+{card("tk", 1140, 910, 600, 130, [("Turkey missiles go too...", INK), ("in a few months", INK2)], size=48)}
 {stamp("ts", 1440, 360, "TOP SECRET", SU, 72)}'''
     js = f'''
 prep("#jfk, #pod, #rfk, #dob, #lamp");
 fadeIn("#pub", {w("publicly") - 0.6}, 0.3);
-drawIn("#pod", {w("kennedy") - 0.2}, 0.5); drawIn("#jfk", {w("kennedy")}, 0.6);
+drawIn("#pod", 0.0, 0.5); drawIn("#jfk", 0.1, 0.6); fadeIn("#jfkname", 0.5, 0.3);
 wobble("#jfk", {w("clever")}, 2, 4);
 pop("#l1", {w("first")}, 0.4);
 pop("#pubdeal", {w("removed") - 0.1}, 0.4);
 show("#darkside, #split", {w("but") - 0.2}, 0.4); fadeIn("#sec", {w("evening")}, 0.3);
 drawIn("#lamp", {w("evening")}, 0.4);
 drawIn("#rfk", {w("brother")}, 0.6); drawIn("#dob", {w("soviet")}, 0.6);
-move("#rfk", {w("offered")}, 60, 0, 0.4); move("#dob", {w("offered")}, -60, 0, 0.4);
+move("#rfk", {w("offered")}, 30, 0, 0.4); move("#dob", {w("offered")}, -30, 0, 0.4);
 pop("#tk", {w("turkey") - 0.3}, 0.4);
 tl.to("#tk text:last-of-type", {{ fill: "{SU}", duration: 0.2 }}, {w("not") - 0.1});
+tl.to("#tk text:last-of-type", {{ scale: 1.12, transformOrigin: "50% 50%", duration: 0.25, yoyo: true, repeat: 1 }}, {w("right")});
+tl.to("#lamp", {{ opacity: 0.5, duration: 0.2, yoyo: true, repeat: 3 }}, {w("only")});
 stampIn("#ts", {w("secret", 2) - 0.1});
 '''
     build("18", svg, js)
@@ -733,7 +744,7 @@ def s19():
 {text("home", 1320, 650, "&quot;The missiles are coming home.&quot;", 56, SUD)}
 <g id="sea" opacity="0"><rect y="880" width="1920" height="260" fill="{SEA}"/></g>
 {cargo}
-{stamp("over", 960, 320, "CRISIS OVER", US, 100, -4)}
+{stamp("over", 1000, 190, "CRISIS OVER", US, 100, -4)}
 {newspaper("np1", 620, 560, "SOVIETS BACK DOWN!", 1.3, -6)}
 {newspaper("np2", 1300, 600, "KENNEDY STANDS FIRM", 1.3, 5)}'''
     js = f'''
@@ -744,10 +755,10 @@ pop("#radio", {w("moscow") - 0.2}, 0.35); wobble("#radio", {w("radio")}, 3, 3);
 fadeIn("#home", {w("missiles") - 0.2}, 0.4);
 show("#sea", {w("home") - 0.3}, 0.3);
 tl.set("[id^='rs']", {{ opacity: 1 }}, {w("home") - 0.3});
-tl.to("[id^='rs']", {{ x: "+=1700", duration: 4.5, ease: "power1.in" }}, {w("home") - 0.3});
+tl.to("[id^='rs']", {{ x: "+=2500", duration: 4.5, ease: "power1.in" }}, {w("home") - 0.3});
 stampIn("#over", {w("over") - 0.1});
 fadeOut("#over, #khr, #mic, #radio, #home, #date", {w("world") - 0.3}, 0.3);
-tl.fromTo("#np1", {{ opacity: 0, rotation: -40, scale: 0.3, transformOrigin: "50% 50%" }}, {{ opacity: 1, rotation: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }}, {w("looked")});
+tl.fromTo("#np1", {{ opacity: 0, rotation: -40, scale: 0.3, transformOrigin: "50% 50%" }}, {{ opacity: 1, rotation: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }}, {w("world") + 0.1});
 tl.fromTo("#np2", {{ opacity: 0, rotation: 40, scale: 0.3, transformOrigin: "50% 50%" }}, {{ opacity: 1, rotation: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }}, {w("stood") - 0.2});
 '''
     build("19", svg, js)
@@ -777,7 +788,8 @@ def s20():
     {text("cb", 960, 920, "+ short-range nuclear weapons", 64, SUD, hidden=False)}</g>
   {nukes}
 </g>
-{text("day1", 960, 150, "...nuclear on day one", 110, SU)}'''
+{text("day1", 960, 150, "...nuclear on day one", 110, SU)}
+{text("scary", 960, 180, "The scariest part...", 96, SU)}'''
     js = f'''
 prep("#table, #jfk, #khr, #stick");
 drawIn("#table", 0.0, 0.4); drawIn("#jfk", 0.0, 0.5); drawIn("#khr", 0.1, 0.5); drawIn("#stick", 0.2, 0.4);
@@ -787,14 +799,19 @@ show("#under", {w("both")}, 0.3);
 move("#e1", {w("gave")}, 280, 0, 0.8); move("#e2", {w("gave")}, -280, 0, 0.8);
 fadeIn("#lab1, #lab2", {w("gave")}, 0.4);
 pop("#hid", {w("hidden") - 0.2}, 0.4);
+wobble("#hid", {w("story")}, 2, 3);
+tl.to("#hid text", {{ fill: "{SU}", scale: 1.08, transformOrigin: "50% 50%", duration: 0.3, yoyo: true, repeat: 1 }}, {w("decades")});
 fadeOut("#trade", {w("scariest") - 0.3}, 0.3);
-show("#nums", {w("time")}, 0.3);
+pop("#scary", {w("scariest") - 0.2}, 0.4);
+show("#nums", {w("time")}, 0.3); fadeOut("#scary", {w("40") - 0.3}, 0.2);
 fadeIn("#n10", {w("10") - 0.2}, 0.4);
 show("#strike", {w("40") - 0.2}, 0.15);
 pop("#n40", {w("40")}, 0.4);
 show("#minimap", {w("short") - 0.3}, 0.4);
 tl.fromTo("[id^='nk']", {{ opacity: 0, scale: 0.2, transformOrigin: "50% 50%" }}, {{ opacity: 1, scale: 1, duration: 0.3, stagger: 0.12, ease: "back.out(2)" }}, {w("nuclear")});
 fadeOut("#n10, #strike", {w("kennedy") - 0.2}, 0.2);
+tl.to("#n40", {{ scale: 1.12, transformOrigin: "50% 50%", duration: 0.3, yoyo: true, repeat: 1 }}, {w("generals")});
+shake({w("invaded")}, 3); bob("[id^='nk']", {w("invaded") + 0.3}, 2, 10);
 pop("#day1", {w("gone") - 0.2}, 0.4); shake({w("day")}, 4);
 '''
     build("20", svg, js)
@@ -837,6 +854,7 @@ def s22():
     svg = f'''
 {calendar("cal", 960, 400, "13", "DAYS", 1.6)}
 {text("notst", 960, 150, "not a staring contest...", 70, INK2, 400)}
+{text("why", 960, 150, "It survived because of...", 70, INK, 400)}
 {envelope("ic1", 460, 520, 1.3, "a secret deal")}
 <g id="ic2" transform="translate(960,520)" opacity="0">{clover("cl", 0, -20, 1.6, hidden=False).replace(' opacity="0"', '')}
   <text x="0" y="170" text-anchor="middle" font-family="Cav" font-weight="700" font-size="44" fill="{INK}">a lot of luck</text></g>
@@ -849,11 +867,11 @@ def s22():
     <text y="18" text-anchor="middle" font-family="Cav" font-weight="700" font-size="64" fill="#fff">SUBSCRIBE</text></g>
   <text x="1180" y="790" text-anchor="middle" font-family="Cav" font-weight="400" font-size="56" fill="{INK2}">see you in the next one</text></g>'''
     js = f'''
-pop("#cal", {w("13") - 0.1}, 0.45);
+pop("#cal", 0.0, 0.45);
 tl.to("#cal", {{ x: "-=0", duration: 0.01 }}, 0);
 fadeIn("#notst", {w("staring") - 0.3}, 0.4);
 tl.to("#cal", {{ opacity: 0, scale: 0.4, y: "-=200", transformOrigin: "50% 50%", duration: 0.4 }}, {w("survived") - 0.3});
-fadeOut("#notst", {w("survived") - 0.3}, 0.2);
+fadeOut("#notst", {w("survived") - 0.3}, 0.2); fadeIn("#why", {w("survived") - 0.1}, 0.3);
 pop("#ic1", {w("secret") - 0.1}, 0.4);
 pop("#ic2", {w("luck") - 0.2}, 0.4);
 pop("#ic3", {w("people") - 0.2}, 0.4);

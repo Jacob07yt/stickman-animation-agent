@@ -61,9 +61,10 @@ def cardinal(n):
 
 def words(s):
     s = normalize_numbers(s)
+    s = re.sub(r"(?<=[A-Za-z])-?(?=\d)|(?<=\d)-?(?=[A-Za-z])", " ", s)  # U2 / U-2 / B-59 -> U 2, B 59
     s = re.sub(r"(\d)%", r"\1 percent", s)
     s = re.sub(r"\b\d{1,3}(?:,\d{3})+\b|\b\d+\b", lambda m: cardinal(int(m.group(0).replace(",", ""))), s)
-    s = re.sub(r"\band\b", " ", s)  # "one hundred and five" vs "one hundred five"
+    s = re.sub(r"\band\b", " ", s, flags=re.I)  # "one hundred and five" vs "one hundred five"
     s = s.replace("-", " ").replace("’", "'").lower()
     s = re.sub(r"\b(\w+)'s\b", r"\1s", s)
     return re.sub(r"[^a-z0-9' ]", " ", s).split()
@@ -74,7 +75,10 @@ def word_errors(want, heard):
     errs = [(" ".join(a[i1:i2]), " ".join(b[j1:j2]))
             for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op != "equal"]
     # Whisper spelling variants that are the same spoken word are not errors
-    same = lambda x, y: x.replace(" ", "").replace("'", "") == y.replace(" ", "").replace("'", "")
+    def same(x, y):
+        x, y = x.replace(" ", "").replace("'", ""), y.replace(" ", "").replace("'", "")
+        # a name spelled differently by Whisper (Arkhipov / Archipov) is the same spoken word
+        return x == y or (x[:1] == y[:1] and len(x) >= 5 and difflib.SequenceMatcher(None, x, y).ratio() >= 0.8)
     return [e for e in errs if not same(*e)]
 
 
@@ -121,7 +125,18 @@ def main():
     ap.add_argument("--tries", type=int, default=5)
     ap.add_argument("--whisper", default="base.en", help="fast first check; failures are re-checked with small.en")
     ap.add_argument("--strict", action="store_true", help="exit 2 if any sentence keeps a word error")
+    ap.add_argument("--rescore", action="store_true", help="re-check voice-report.json with the current matcher (no audio)")
     a = ap.parse_args()
+    if a.rescore:
+        rpath = Path(a.output) / "voice-report.json"
+        rep = json.loads(rpath.read_text())
+        for log in rep.values():
+            for x in log:
+                x["errors"] = word_errors(x["text"], x["heard"])
+        rpath.write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        left = [(sid, x["errors"]) for sid, log in rep.items() for x in log if x["errors"] or x["odd_length"]]
+        print(f"rescored: {len(left)} flagged", *left, sep="\n  ")
+        sys.exit(2 if left and a.strict else 0)
 
     proj = Path(a.script).resolve().parent.parent
     cfg = {}

@@ -115,11 +115,12 @@ def picture_scan(video, duration, vertical, fps=4, blank_s=0.5, hold_s=4.0, end_
     The last end_card_s seconds (end card) are allowed to hold."""
     import numpy as np
     w, h = (90, 160) if vertical else (160, 90)
-    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps={fps},scale={w}:{h},format=gray",
+    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps={fps},scale={w}:{h},format=rgb24",
                         "-f", "rawvideo", "-"], capture_output=True, check=False)
-    f = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w).astype(np.int16)
-    ink = np.array([(np.abs(x - np.median(x)) > 22).mean() for x in f])
-    still = np.r_[False, np.abs(np.diff(f, axis=0)).mean(axis=(1, 2)) < 0.15]
+    f = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3).astype(np.int16)
+    # "ink" = pixels far from the frame's background colour in any channel (red text on a dark shade counts)
+    ink = np.array([(np.abs(x - np.median(x.reshape(-1, 3), axis=0)).max(axis=2) > 30).mean() for x in f])
+    still = np.r_[False, np.abs(np.diff(f, axis=0)).mean(axis=(1, 2, 3)) < 0.15]
 
     def spans(mask, min_s):
         out, start = [], None

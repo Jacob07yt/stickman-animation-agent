@@ -14,7 +14,7 @@ so GSAP can pop/scale/move the outer group without losing the inner scale.
 Any element with class "d" is drawn in (stroke-dash animation); other shapes in a
 drawn group fade in at the end of the draw.
 """
-import base64, json, math, re
+import base64, difflib, json, math, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,13 +50,22 @@ class Words:
 
     def __call__(self, word, n=1, end=False):
         key = re.sub(r"[^a-z0-9']", "", word.lower())
-        hits = [w for w in self.words if w[0] == key] or [w for w in self.words if w[0].startswith(key)]
+        hits = ([w for w in self.words if w[0] == key] or [w for w in self.words if w[0].startswith(key)]
+                # transcript spelling variants (advisors/advisers, Arkhipov/Archipov, 13/thirteen is handled by the script)
+                or [w for w in self.words if len(key) >= 5 and w[0][:1] == key[:1]
+                    and difflib.SequenceMatcher(None, w[0], key).ratio() >= 0.8])
         if len(hits) < n:
             raise KeyError(f"word {word!r} #{n} not found in {[w[0] for w in self.words]}")
         return round(hits[n - 1][2 if end else 1], 2)
 
 
 # ---------------------------------------------------------------- primitives
+def fit(label, width, size):
+    """Largest font size (up to `size`) at which `label` fits in `width` px of Caveat bold (about 0.5 em per char)."""
+    plain = re.sub(r"<[^>]+>|&[a-z]+;", "x", str(label))
+    return round(min(size, width / max(1, 0.5 * len(plain))), 1)
+
+
 def g(gid, x, y, s, inner, cls="", hidden=True):
     op = ' opacity="0"' if hidden else ""
     c = f' class="{cls}"' if cls else ""
@@ -318,9 +327,9 @@ def progress(pid, x, y, label, w=600, hidden=True):
 def newspaper(nid, x, y, head, s=1.0, rot=0, hidden=True):
     lines = "".join(f'<path d="M-170,{30+i*26} h{150 if i % 2 else 340}" stroke="{GREY}" stroke-width="5" stroke-linecap="round"/>' for i in range(5))
     return g(nid, x, y, s, f'<g transform="rotate({rot})"><rect x="-190" y="-130" width="380" height="290" fill="#fbf8f0" stroke="{INK}" stroke-width="5"/>'
-             f'<text x="0" y="-95" text-anchor="middle" font-family="Cav" font-weight="700" font-size="30" fill="{INK2}">THE DAILY NEWS - OCT 29, 1962</text>'
+             f'<text x="0" y="-95" text-anchor="middle" font-family="Cav" font-weight="700" font-size="26" fill="{INK2}">THE DAILY NEWS - OCT 29, 1962</text>'
              f'<path d="M-170,-80 h340" stroke="{INK}" stroke-width="3"/>'
-             f'<text x="0" y="-20" text-anchor="middle" font-family="Cav" font-weight="700" font-size="46" fill="{INK}">{head}</text>{lines}</g>', hidden=hidden)
+             f'<text x="0" y="-20" text-anchor="middle" font-family="Cav" font-weight="700" font-size="{fit(head, 340, 46)}" fill="{INK}">{head}</text>{lines}</g>', hidden=hidden)
 
 
 def phone(pid, x, y, s=1.0, c=SU, hidden=True):
@@ -384,7 +393,7 @@ def photo(pid, x, y, s=1.0, caption="MISSILE SITE", hidden=True):
 def domino(did, x, y, label, s=1.0, hidden=True):
     return (f'<g id="{did}" transform="translate({x},{y})"{" opacity=\"0\"" if hidden else ""}><g class="tile" transform="scale({s})">'
             f'<rect x="-50" y="-220" width="100" height="220" rx="10" fill="#fff" stroke="{INK}" stroke-width="6"/>'
-            f'<text x="0" y="-100" text-anchor="middle" font-family="Cav" font-weight="700" font-size="40" fill="{SU}" transform="rotate(-90 0 -100)">{label}</text></g></g>')
+            f'<text x="0" y="-100" text-anchor="middle" font-family="Cav" font-weight="700" font-size="{fit(label, 190, 40)}" fill="{SU}" transform="rotate(-90 0 -100)">{label}</text></g></g>')
 
 
 def podium(pid, x, y, s=1.0, hidden=True):
@@ -445,7 +454,7 @@ def caribbean_map(labels=True, dc=True, sea_names=True):
   <text x="1000" y="935" text-anchor="middle" font-size="64" fill="{CUD}">CUBA</text>
 </g>
 <g id="dc" opacity="0"><path transform="translate(1520,150)" d="M0,-22 l6,14 l16,0 l-12,10 l5,15 l-15,-9 l-15,9 l5,-15 l-12,-10 l16,0 Z" fill="{SU}" stroke="{INK}" stroke-width="3"/>
-  <text x="1520" y="215" text-anchor="middle" font-family="Cav" font-weight="700" font-size="44" fill="{INK}">Washington D.C.</text></g>
+  <text x="1490" y="165" text-anchor="end" font-family="Cav" font-weight="700" font-size="44" fill="{INK}">Washington D.C.</text></g>
 {legend()}'''
 
 

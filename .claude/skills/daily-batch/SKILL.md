@@ -85,6 +85,8 @@ Project folder: `projects/<slug>/` (gitignored). For each video:
    About 6-8 s of computer time per second of speech: a 7-min video takes about an hour, so start it early and build
    scenes meanwhile with Kokoro timings only if needed. Exit code 2 = a sentence is still wrong: reword that sentence
    in the script (simpler words, spell names as they sound in `channel/pronunciations.json`) and rerun with `--scenes`.
+   If a flag is only a spelling difference (U2/U-2, a name spelled another way), improve `word_errors` and run
+   `--rescore` to re-check the saved transcripts without regenerating audio.
    Fallback only if Chatterbox cannot be installed: Kokoro `bm_fable` (then the video cannot count as flawless).
 3. Timestamps: `.venv/bin/python scripts/whisper_transcribe.py --audio-dir audio --output timestamps`
 4. Compare the transcript with the script (names, numbers); fix wording that is misread and regenerate that scene.
