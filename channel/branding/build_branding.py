@@ -131,7 +131,39 @@ def simple_q(variant):
     (HERE / f"q-{variant}.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{svg}</body></html>")
 
 
+def print_q(cx, cy, k):
+    """The chosen mark: chalk Q with a red fingerprint in the bowl. (cx, cy) = bowl centre, k = scale (1 = 800 px icon)."""
+    rings = "".join(f'<path d="M{cx},{cy + 15 * k - r * k} a{r * 0.82 * k},{r * k} 0 1,1 -0.1,0" fill="none" stroke="{RED}" '
+                    f'stroke-width="{9 * k}" opacity="0.9"/>' for r in (18, 36, 54, 72))
+    return (f'<g filter="url(#rough)"><circle cx="{cx}" cy="{cy}" r="{200 * k}" fill="none" stroke="{CHALK}" stroke-width="{64 * k}"/>'
+            f'<path d="M{cx + 55 * k},{cy + 85 * k} L{cx + 190 * k},{cy + 227 * k}" stroke="{CHALK}" stroke-width="{58 * k}" stroke-linecap="round"/>'
+            f'{rings}</g>')
+
+
+def banner_print():
+    """Banner matching the fingerprint Q: the Q mark is the first letter of the name; quiet decoration outside the safe area."""
+    W, H = 2048, 1152
+    sx0, sy0 = (W - 1235) / 2, (H - 338) / 2
+    smudges = "".join(f'<g transform="translate({x},{y}) rotate({a}) scale({s})" opacity="0.22">'
+                      + "".join(f'<path d="M0,{-r} a{r * 0.82},{r} 0 1,1 -0.1,0" fill="none" stroke="{RED}" stroke-width="7"/>' for r in (16, 32, 48, 64, 80))
+                      + "</g>" for x, y, a, s in ((210, 300, -20, 1.3), (1860, 860, 25, 1.5), (1780, 250, 10, 0.9), (330, 900, -35, 1.0)))
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{ROUGH}</defs>
+<rect width="{W}" height="{H}" fill="{BOARD}"/><rect width="{W}" height="{H}" filter="url(#grain)"/>
+{smudges}
+{print_q(sx0 + 175, sy0 + 150, 0.5)}
+<text x="{sx0 + 298}" y="{sy0 + 228}" font-family="Cav" font-weight="700" font-size="270" fill="{CHALK}" filter="url(#rough)">uiklee</text>
+<path d="M{sx0 + 855},{sy0 + 110} v150" stroke="{RED}" stroke-width="6" stroke-linecap="round"/>
+<text x="{sx0 + 885}" y="{sy0 + 165}" font-family="Cav" font-weight="700" font-size="62" fill="{CHALK}">Crime stories,</text>
+<text x="{sx0 + 885}" y="{sy0 + 238}" font-family="Cav" font-weight="700" font-size="62" fill="{RED}">told quickly.</text>
+</svg>'''
+    (HERE / "banner-print.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{svg}</body></html>")
+    marked = svg.replace("</svg>", f'<rect x="{sx0}" y="{sy0}" width="1235" height="338" fill="none" stroke="#00e5ff" stroke-width="4" stroke-dasharray="16 10"/>'
+                                    f'<rect x="0" y="{(H - 423) / 2}" width="{W}" height="423" fill="none" stroke="#ff00e5" stroke-width="3" stroke-dasharray="8 8"/></svg>')
+    (HERE / "banner-print-check.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{marked}</body></html>")
+
+
 if __name__ == "__main__":
+    banner_print()
     profile(); banner()
     for v in ("mask", "tape", "print"):
         simple_q(v)
