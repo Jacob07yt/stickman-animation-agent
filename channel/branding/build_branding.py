@@ -109,5 +109,30 @@ def banner():
     (HERE / "banner-check.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{marked}</body></html>")
 
 
+def simple_q(variant):
+    """Minimal mark: one bold Q with a single small crime detail. variant: mask | tape | print"""
+    W = 800
+    if variant == "mask":    # a thief's eye-mask sits inside the Q's bowl
+        detail = (f'<path d="M262,360 C330,326 470,326 538,360 L528,418 C470,398 330,398 272,418 Z" fill="{RED}"/>'
+                  f'<ellipse cx="352" cy="378" rx="30" ry="20" fill="{BOARD}"/><ellipse cx="448" cy="378" rx="30" ry="20" fill="{BOARD}"/>'
+                  f'<circle cx="360" cy="380" r="9" fill="{CHALK}"/><circle cx="456" cy="380" r="9" fill="{CHALK}"/>')
+        tail = f'<path d="M455,470 L590,612" stroke="{CHALK}" stroke-width="58" stroke-linecap="round"/>'
+    elif variant == "tape":  # the Q's tail is a strip of crime-scene tape
+        detail = ""
+        tail = (f'<g transform="translate(440,470) rotate(42)"><rect x="0" y="-30" width="230" height="60" fill="{TAPE}" stroke="{INK}" stroke-width="5"/>'
+                f'<path d="M40,-30 l-28,60 M95,-30 l-28,60 M150,-30 l-28,60 M205,-30 l-28,60" stroke="{INK}" stroke-width="14"/></g>')
+    else:                    # a red fingerprint swirl in the bowl
+        detail = "".join(f'<path d="M400,{400 - r} a{r * 0.82},{r} 0 1,1 -0.1,0" fill="none" stroke="{RED}" stroke-width="9" opacity="0.9"/>'
+                         for r in (18, 36, 54, 72))
+        tail = f'<path d="M455,470 L590,612" stroke="{CHALK}" stroke-width="58" stroke-linecap="round"/>'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{W}" viewBox="0 0 {W} {W}"><defs>{ROUGH}</defs>'
+           f'<rect width="{W}" height="{W}" fill="{BOARD}"/><rect width="{W}" height="{W}" filter="url(#grain)"/>'
+           f'<g filter="url(#rough)"><circle cx="400" cy="385" r="200" fill="none" stroke="{CHALK}" stroke-width="64"/>{tail}{detail}</g></svg>')
+    (HERE / f"q-{variant}.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{svg}</body></html>")
+
+
 if __name__ == "__main__":
-    profile(); banner(); print("ok")
+    profile(); banner()
+    for v in ("mask", "tape", "print"):
+        simple_q(v)
+    print("ok")
