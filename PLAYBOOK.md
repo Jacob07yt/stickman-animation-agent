@@ -1,29 +1,54 @@
 # Video Quality Playbook
 
 Read this before any video work. Quality comes from a process followed on every video, not from one good prompt.
-These rules apply to every Stick to History video and Short.
+These rules apply to every Quiklee video and Short.
 
 Each job has its own role: **researcher, writer, editor, quality checker, publisher**.
 One rule is absolute: **nothing gets posted until the quality checker passes it.**
 
-## Channel decisions (Stick to History)
+## Channel decisions (Quiklee, from 4 Dec 2026)
 
+- **Channel:** Quiklee (formerly Stick to History; same YouTube channel, id `UCLOpclrnjmeaMmeNV2HvzdQ`).
+  Niche: **real crime** told in hand-drawn stick-figure animation: heists, cons, frauds, prison escapes, gangsters,
+  spies, cold cases, famous trials and the mistakes that got people caught.
+- **Quality over speed.** The channel competes on depth, accuracy and craft, never on volume. A video that is not ready
+  is held, not shipped. Never shorten research, skip a gate round or cut a fix to meet the schedule.
 - **Pass bar: 90/100.** Ideas scoring below 90 are not built; videos scoring below 90 at the quality gate go back, not out.
 - **Roles run as separate agents**, one per role, each returning a written scorecard (score, evidence, fixes).
 - **Competitor study works from what is visible in search** (titles, views, dates, lengths, thumbnails, descriptions, chapters).
   Do not download other channels' videos. Use links or files the owner provides when available.
-- **Constant brand:** keep the parchment + ink + Caveat "coloured history sketch" look on every video. Per-video styling is limited
-  to accent colours, props and music choice within that brand. (Overrides the "style each video" rule below.)
+- **Brand:** dark case-board accents (charcoal `#22252b`, chalk `#f3efe6`, evidence red `#d23b2c`, tape yellow `#f2c230`)
+  around the hand-drawn ink characters and Caveat lettering. Logo: the fingerprint Q (`channel/branding/`).
+  Every long video ends on the Quiklee end card (`kit.end_card()`). The animation style may change once the owner's
+  reference video has been studied; until then keep the rigged characters in `src/sketch/rig.py` for people.
 - **Approval:** nightly uploads are private. The owner approves a batch by replying **approved1** in that night's session;
   only then are the videos scheduled at their suggested release times.
-- **Cadence (from 13 Nov 2026):** 1 Short every day, and 1 high-quality long video every 3 days (long days are
-  15 Nov 2026 and every 3rd day after: 18, 21, 24 Nov ...). A long video is only done when the checker's fix list is
-  empty, not just when it scores 90. Long videos must be **flawless**: `gate_report.py` `"flawless": {"all": true}`
-  (automatic layout check 0 problems, no blank or frozen picture, every narration sentence verified).
-- **Voice (from 16 Nov 2026):** Chatterbox narrator (`scripts/chatterbox_tts.py`, voice `assets/voices/narrator.wav`,
-  a natural re-voicing of the original bm_fable narrator) for long videos and Shorts, every sentence checked by Whisper.
-- Applies to every video from the Cuban Missile Crisis onward (that video was posted as-is) until the owner says otherwise.
+- **Cadence:** 1 long case every 3 days (long days are 15 Nov 2026 and every 3rd day after) and up to 1 Short a day.
+  Long videos are the priority and get the run's full effort. A Short is only made if it meets the same bar; on a
+  day when it cannot, no Short goes out.
+- **Long videos are 8-12 minutes** and must be **flawless**: `gate_report.py` `"flawless": {"all": true}` (layout 0
+  problems, no blank or frozen picture, every narration sentence verified) **and** an empty quality-checker fix list.
+- **Voice:** Chatterbox narrator (`scripts/chatterbox_tts.py`, voice `assets/voices/narrator.wav`), every sentence
+  checked by Whisper.
+- The history videos already on the channel stay as they are; new videos are crime only.
 Add a rule here every time something goes wrong, so the same mistake never happens twice.
+
+## Crime rules (every video and Short)
+
+1. **Facts and the law.** Two independent sources for every fact (court records, official reports, the FBI Vault,
+   newspapers of record, published books by named authors). Use legal status exactly: "convicted", "charged",
+   "acquitted", "suspected", "never charged". Never present an uncharged or acquitted living person as guilty.
+   Unproven theories are labelled as theories, out loud and on screen.
+2. **No gore.** Violence happens off-screen or as a symbol (a door closing, a chalk outline, a stamp). No blood,
+   wounds, bodies, weapons pointed at the viewer, or crime-scene photos. Thumbnails and titles follow the same rule.
+3. **Victims first.** Name victims with respect, never make a victim the joke, and never animate their suffering.
+   No sexual crimes against anyone, and no cases where the victims were children.
+4. **No how-to.** Describe what happened, never a repeatable method (no recipes, tools-and-steps, security bypasses).
+5. **Don't glamorise.** The criminal is not the hero; show the cost and how it ended.
+6. **Recent cases** (under about 25 years, or with living victims' families in the news): only with public court
+   outcomes, and the researcher flags them for extra checking.
+7. **Advertiser-friendly wording** in titles, thumbnails and the first 30 seconds: "case", "heist", "con", "escape",
+   "the mistake that caught him" instead of graphic words.
 
 ## 1. Before you make anything
 

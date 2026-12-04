@@ -458,6 +458,33 @@ def caribbean_map(labels=True, dc=True, sea_names=True):
 {legend()}'''
 
 
+# ---------------------------------------------------------------- Quiklee brand (see PLAYBOOK.md, channel/branding/)
+Q_BOARD = "#22252b"; Q_CHALK = "#f3efe6"; Q_RED = "#d23b2c"; Q_TAPE = "#f2c230"
+
+
+def fingerprint_q(cx, cy, k=1.0):
+    """The Quiklee logo mark: chalk Q with a red fingerprint in the bowl. (cx, cy) = bowl centre; k=1 is 400 px tall."""
+    rings = "".join(f'<path d="M{cx},{cy + 15 * k - r * k} a{r * 0.82 * k},{r * k} 0 1,1 -0.1,0" fill="none" stroke="{Q_RED}" '
+                    f'stroke-width="{9 * k}" opacity="0.9"/>' for r in (18, 36, 54, 72))
+    return (f'<g class="qmark" filter="url(#rough)"><circle cx="{cx}" cy="{cy}" r="{200 * k}" fill="none" stroke="{Q_CHALK}" stroke-width="{64 * k}"/>'
+            f'<path d="M{cx + 55 * k},{cy + 85 * k} L{cx + 190 * k},{cy + 227 * k}" stroke="{Q_CHALK}" stroke-width="{58 * k}" stroke-linecap="round"/>{rings}</g>')
+
+
+def end_card(eid="end", line="Subscribe for the next case", width=1920, height=1080, hidden=True):
+    """Full-frame Quiklee end card (wordmark + subscribe line). Reveal it with show("#end", t) and keep >= 6 s.
+    Leaves the right third clear for YouTube end-screen elements on 16:9."""
+    W, H = width, height
+    vertical = H > W
+    cx, cy, k = (W / 2 - 250, H * 0.42, 0.42) if vertical else (W * 0.30, H * 0.40, 0.5)
+    tx, ty, fs = (cx + 120, cy + 90, 200) if vertical else (cx + 138, cy + 92, 240)
+    op = ' opacity="0"' if hidden else ""
+    return (f'<g id="{eid}"{op}><rect width="{W}" height="{H}" fill="{Q_BOARD}"/>'
+            f'{fingerprint_q(cx, cy, k)}'
+            f'<text x="{tx}" y="{ty}" font-family="Cav" font-weight="700" font-size="{fs}" fill="{Q_CHALK}" filter="url(#rough)">uiklee</text>'
+            f'<text class="endline" x="{(W / 2) if vertical else cx + 420}" y="{ty + (200 if vertical else 170)}" text-anchor="middle" '
+            f'font-family="Cav" font-weight="700" font-size="{64 if vertical else 72}" fill="{Q_RED}">{line}</text></g>')
+
+
 def legend(entries=None):
     entries = entries or [(USLAND, "United States"), (SU, "Soviet Union"), (CULAND, "Cuba")]
     h = 30 + 40 * len(entries)

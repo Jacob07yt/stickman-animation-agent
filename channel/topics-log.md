@@ -1,6 +1,6 @@
 # Topics log
 
-Every topic made for Stick to History. The daily batch must not repeat a topic or angle listed here.
+Every topic made for the channel (Stick to History until 4 Dec 2026, Quiklee since). The daily batch must not repeat a topic or angle listed here.
 
 | Date | Title | Format | Score | Status |
 |---|---|---|---|---|

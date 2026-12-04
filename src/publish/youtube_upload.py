@@ -12,6 +12,7 @@ Usage:
 upload.json:
 {
   "key": "2026-11-10-cuban-missile-crisis",      # unique; used to refuse double uploads
+  "expect_channel_id": "UCLOpclrnjmeaMmeNV2HvzdQ", # refuse to upload anywhere else (or "expect_channel": name)
   "video": "projects/<slug>/output/<slug>.mp4",
   "title": "...", "description": "...", "tags": ["..."],
   "category": "27",                               # 27 = Education
@@ -83,7 +84,10 @@ def upload(spec):
     tok = access_token()
     cid, cname = channel(tok)
     print(f"Channel: {cname} ({cid})")
-    if spec.get("expect_channel") and spec["expect_channel"].lower() not in (cname or "").lower():
+    # the channel id never changes when the channel is renamed, so prefer it over the name
+    if spec.get("expect_channel_id") and spec["expect_channel_id"] != cid:
+        sys.exit(f"Refusing to upload: signed-in channel is {cname!r} ({cid}), expected id {spec['expect_channel_id']}")
+    if not spec.get("expect_channel_id") and spec.get("expect_channel") and spec["expect_channel"].lower() not in (cname or "").lower():
         sys.exit(f"Refusing to upload: signed-in channel is {cname!r}, expected {spec['expect_channel']!r}")
     if already_uploaded(spec["key"]):
         sys.exit(f"Already uploaded (see {LOG}): {spec['key']}")

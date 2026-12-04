@@ -153,8 +153,8 @@ def banner_print():
 {print_q(sx0 + 175, sy0 + 150, 0.5)}
 <text x="{sx0 + 298}" y="{sy0 + 228}" font-family="Cav" font-weight="700" font-size="270" fill="{CHALK}" filter="url(#rough)">uiklee</text>
 <path d="M{sx0 + 855},{sy0 + 110} v150" stroke="{RED}" stroke-width="6" stroke-linecap="round"/>
-<text x="{sx0 + 885}" y="{sy0 + 165}" font-family="Cav" font-weight="700" font-size="62" fill="{CHALK}">Crime stories,</text>
-<text x="{sx0 + 885}" y="{sy0 + 238}" font-family="Cav" font-weight="700" font-size="62" fill="{RED}">told quickly.</text>
+<text x="{sx0 + 885}" y="{sy0 + 165}" font-family="Cav" font-weight="700" font-size="62" fill="{CHALK}">Real crimes,</text>
+<text x="{sx0 + 885}" y="{sy0 + 238}" font-family="Cav" font-weight="700" font-size="62" fill="{RED}">fully told.</text>
 </svg>'''
     (HERE / "banner-print.html").write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{svg}</body></html>")
     marked = svg.replace("</svg>", f'<rect x="{sx0}" y="{sy0}" width="1235" height="338" fill="none" stroke="#00e5ff" stroke-width="4" stroke-dasharray="16 10"/>'
