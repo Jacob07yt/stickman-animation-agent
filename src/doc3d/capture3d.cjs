@@ -41,7 +41,7 @@ function serve() {
     const start = Date.now();
     for (let i = 0; i < frames; i++) {
       await seek(t0 + i / fps);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+      const buf = await page.screenshot({ type: 'jpeg', quality: 92, timeout: 0 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (i % 60 === 0) console.log(`frame ${i}/${frames}  ${((Date.now() - start) / 1000 / (i + 1)).toFixed(2)} s/frame`);
     }
