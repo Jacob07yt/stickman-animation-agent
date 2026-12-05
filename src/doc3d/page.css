@@ -5,6 +5,7 @@
 body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
 #stage, #stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 #stage canvas { filter: contrast(1.06) saturate(0.88) sepia(0.06); }
+#accum { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; filter: contrast(1.06) saturate(0.88) sepia(0.06); }
 #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(10,12,16,0.55) 100%); pointer-events: none; }
 #grain { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; opacity: 1; mix-blend-mode: overlay; }
 .bar { position: absolute; left: 0; width: 1920px; height: 74px; background: #000; }

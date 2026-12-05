@@ -195,6 +195,37 @@ export function scooter2(color = 0xe7e3dc) {
   return g;
 }
 
+// ---------------------------------------------------------------- real photos
+const TL = new THREE.TextureLoader();
+export async function photo(url) { const t = await TL.loadAsync(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// a printed photo: image on paper with a white border, slight thickness, casts and takes shadows
+export function print(tex, w = 1, { border = 0.06, paper = 0xf4efe4 } = {}) {
+  const a = tex.image.width / tex.image.height, h = w / a, g = new THREE.Group();
+  g.add(box(w + border * 2, 0.004, h + border * 2, std(paper, { roughness: 0.9 })));
+  const img = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+  img.rotation.x = -Math.PI / 2; img.position.y = 0.0045; img.receiveShadow = true; g.add(img);
+  g.userData.size = [w + border * 2, h + border * 2]; return g;
+}
+// an evidence desk: dark walnut top, felt edge, warm desk-lamp pool of light
+export function desk(w = 3, d = 2) {
+  const g = new THREE.Group();
+  const wood = canvasTex(1024, 512, (c, W2, H2) => { const r = rng(12); c.fillStyle = '#5a3a24'; c.fillRect(0, 0, W2, H2);
+    for (let y = 0; y < H2; y += 2) { c.fillStyle = `rgba(${30 + r() * 30},${18 + r() * 14},${10 + r() * 8},${0.25 + r() * 0.25})`; c.fillRect(0, y, W2, 1 + r() * 2); }
+    for (let i = 0; i < 18; i++) { c.strokeStyle = 'rgba(25,14,8,0.35)'; c.lineWidth = 1 + r() * 2; c.beginPath(); let y = r() * H2; c.moveTo(0, y); for (let x = 0; x < W2; x += 40) { y += (r() - 0.5) * 8; c.lineTo(x, y); } c.stroke(); }
+    noise(c, W2, H2, 10, 3); }, [1, 1]);
+  const top = box(w, 0.06, d, new THREE.MeshStandardMaterial({ map: wood, roughness: 0.42, metalness: 0.05 }), 0, -0.06, 0); g.add(top);
+  const lamp = new THREE.SpotLight(0xffd8a0, 40, 8, 0.75, 0.6, 1.5); lamp.position.set(-w * 0.35, 1.6, -d * 0.1); lamp.castShadow = true;
+  lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -0.0005; lamp.target.position.set(0.2, 0, 0.1); g.add(lamp, lamp.target);
+  g.userData.lamp = lamp; return g;
+}
+// a framed painting/photo for a wall: gold frame around the image, facing +z
+export function framed(tex, w = 1, { frame = C.gold } = {}) {
+  const a = tex.image.width / tex.image.height, h = w / a, g = new THREE.Group(), f = std(frame, { metalness: 0.85, roughness: 0.3 });
+  g.add(box(w + 0.24, h + 0.24, 0.08, f, 0, -(h + 0.24) / 2, -0.04));
+  const img = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); img.position.z = 0.002; g.add(img);
+  g.userData.size = [w, h]; return g;
+}
+
 // ---------------------------------------------------------------- the document
 export async function createDoc2({ duration, fps = 30, hdr = 'venice_sunset_1k', exposure = 1.0, sun = [-260, 300, 220], sunColor = 0xffe0b8, fog = [900, 3400] }) {
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; document.getElementById('stage').appendChild(canvas);
@@ -209,10 +240,12 @@ export async function createDoc2({ duration, fps = 30, hdr = 'venice_sunset_1k',
   const sunL = new THREE.DirectionalLight(sunColor, 3.0); sunL.position.set(...sun); sunL.castShadow = true;
   sunL.shadow.mapSize.set(4096, 4096); Object.assign(sunL.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 1500 });
   sunL.shadow.bias = -0.0003; sunL.shadow.normalBias = 0.3; scene.add(sunL, sunL.target);
-  const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
-  const ao = new GTAOPass(scene, camera, W, H); ao.blendIntensity = 0.9; composer.addPass(ao);
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });   // MSAA: no shimmer on thin edges
+  const composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
+  const ao = new GTAOPass(scene, camera, W, H); ao.blendIntensity = 0.75;
+  ao.updateGtaoMaterial({ samples: 24, radius: 0.5 }); ao.updatePdMaterial({ samples: 16, rings: 4, radius: 10 }); composer.addPass(ao);
   const bokeh = new BokehPass(scene, camera, { focus: 20, aperture: 0.0008, maxblur: 0.006 }); bokeh.enabled = false; composer.addPass(bokeh);
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.22, 0.6, 0.9));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.14, 0.5, 0.95));
   composer.addPass(new OutputPass());
   const loader = new GLTFLoader(), gltfs = {}, actors = [], labels = [], shots = [];
   let current = null;
@@ -247,17 +280,28 @@ export async function createDoc2({ duration, fps = 30, hdr = 'venice_sunset_1k',
       const A = { group: grp, mixer, acts, seq: [], keys: [], visible: [[0, true]],
         clips(seq) { A.seq = seq.map(([t, name, speed = 1]) => ({ t, name, speed })); return A; },
         path(keys) { A.keys = keys.map(([t, xz, yaw, y = 0]) => ({ t, x: xz[0], z: xz[1], yaw, y })); return A; },
+        // position on the path at time t: segments ease in after a stop and ease out into a stop
+        pos(t) { const K = A.keys; if (!K.length) return null; if (t <= K[0].t) return K[0]; if (t >= K[K.length - 1].t) return K[K.length - 1];
+          let i = K.findIndex(k => k.t > t); const a = K[i - 1], b = K[i], u = (t - a.t) / (b.t - a.t);
+          const still = (p, q) => !q || (Math.hypot(p.x - q.x, p.z - q.z) < 0.01);
+          const ein = i - 1 === 0 || still(K[i - 2], a), eout = i === K.length - 1 || still(b, K[i + 1]);
+          const k = ein && eout ? u * u * (3 - 2 * u) : ein ? u * u * (2 - u) : eout ? u * (1 + u - u * u) : u;
+          const yk = u * u * (3 - 2 * u);
+          return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, y: a.y + (b.y - a.y) * k, yaw: a.yaw + (b.yaw - a.yaw) * yk }; },
+        dist(t0, t1) { let d = 0, p = A.pos(t0); for (let t = t0 + 1 / 60; t <= t1 + 1e-9; t += 1 / 60) { const q = A.pos(t); d += Math.hypot(q.x - p.x, q.z - p.z); p = q; } return d; },
         show(list) { A.visible = list; return A; },
         at(t) {
           const vis = [...A.visible].reverse().find(v => t >= v[0]); grp.visible = vis ? vis[1] : true;
-          if (A.keys.length) { let i = A.keys.findIndex(k => k.t > t); if (i < 0) i = A.keys.length; const a = A.keys[Math.max(0, i - 1)], b = A.keys[Math.min(A.keys.length - 1, i)];
-            const u = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0, k = Math.min(1, Math.max(0, u));
-            grp.position.set(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k); grp.rotation.y = a.yaw + (b.yaw - a.yaw) * k; }
+          if (A.keys.length) { const p = A.pos(t); grp.position.set(p.x, p.y, p.z); grp.rotation.y = p.yaw; }
           for (const n in acts) acts[n].setEffectiveWeight(0);
           let i = A.seq.findIndex(s => s.t > t); if (i < 0) i = A.seq.length; i -= 1;
-          if (i >= 0) { const cur = A.seq[i], a = acts[cur.name], fade = Math.min(1, (t - cur.t) / 0.3);
-            a.time = ((t - cur.t) * cur.speed) % a.getClip().duration; a.setEffectiveWeight(i > 0 ? fade : 1);
-            if (i > 0 && fade < 1) { const pv = A.seq[i - 1], b = acts[pv.name]; b.time = ((t - pv.t) * pv.speed) % b.getClip().duration; b.setEffectiveWeight(1 - fade); } }
+          // walk/run cadence follows the distance actually covered, so feet stay planted (no skating)
+          const REF = { walk: 1.45, run: 3.6 };
+          const clipT = (sg, tt) => { const ref = REF[sg.name.toLowerCase()], dur = acts[sg.name].getClip().duration;
+            if (ref && A.keys.length) return (A.dist(sg.t, tt) / ref * dur / dur) % dur; return ((tt - sg.t) * sg.speed) % dur; };
+          if (i >= 0) { const cur = A.seq[i], a = acts[cur.name], fade = Math.min(1, (t - cur.t) / 0.35), w = fade * fade * (3 - 2 * fade);
+            a.time = clipT(cur, t); a.setEffectiveWeight(i > 0 ? w : 1);
+            if (i > 0 && fade < 1) { const pv = A.seq[i - 1], b = acts[pv.name]; b.time = clipT(pv, t); b.setEffectiveWeight(1 - w); } }
           mixer.update(0);
         } };
       actors.push(A); return A;
@@ -279,6 +323,17 @@ export async function createDoc2({ duration, fps = 30, hdr = 'venice_sunset_1k',
     caption(html) { document.getElementById('cap').innerHTML = html; },
     done() { document.body.dataset.duration = duration; window.__timelines = { doc: { seek: (t) => D.render(t) } }; D.render(0); },
     render(t) {
+      const s0 = shots.find(x => t >= x.from && t < x.to) || shots[shots.length - 1], n = s0.blur || 1;
+      const acc = document.getElementById('accum'); if (acc) acc.style.display = n > 1 ? 'block' : 'none';
+      for (let k = n - 1; k >= 0; k--) {                        // k = 0 is the frame itself; earlier sub-frames span half a frame
+        D.core(Math.max(s0.from, t - k * (0.5 / fps) / Math.max(1, n - 1) * (n > 1 ? 1 : 0)), k === 0);   // never blend across a cut
+        if (n > 1 && acc) { const c = acc.getContext('2d'); c.globalAlpha = 1 / (n - k); c.drawImage(renderer.domElement, 0, 0); }
+      }
+      const gc = document.getElementById('grain'), g = gc.getContext('2d'), fr = Math.floor(t * fps / 2), r = rng(fr + 1);   // grain changes every 2nd frame, softer
+      if (gc.dataset.fr !== String(fr)) { gc.dataset.fr = fr; const id = g.createImageData(gc.width, gc.height);
+        for (let i = 0; i < id.data.length; i += 4) { const v = 96 + r() * 64; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; } g.putImageData(id, 0, 0); }
+    },
+    core(t, main) {
       const s = shots.find(x => t >= x.from && t < x.to) || shots[shots.length - 1];
       if (s !== current) { labels.forEach(l => { l.show = 0; }); D.hud(''); D.caption(''); bokeh.enabled = !!s.dof;
         if (s.dof) { bokeh.uniforms.focus.value = s.dof.focus; bokeh.uniforms.aperture.value = s.dof.aperture ?? 0.0009; bokeh.uniforms.maxblur.value = s.dof.maxblur ?? 0.007; }
@@ -286,16 +341,13 @@ export async function createDoc2({ duration, fps = 30, hdr = 'venice_sunset_1k',
       for (const a of actors) a.at(t);
       if (s.update) s.update(t - s.from, t);
       camera.updateMatrixWorld();
-      for (const l of labels) {
+      if (main) for (const l of labels) {
         const p = l.at.clone().project(camera), x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
         l.el.style.opacity = l.show; l.el.style.transform = `translate(${x}px,${y}px)`;
         const ln = l.el.querySelector('line'); ln.setAttribute('x2', l.dx); ln.setAttribute('y2', l.dy);
         const tg = l.el.querySelector('.tag'); tg.style.left = l.dx + 'px'; tg.style.top = l.dy + 'px';
       }
       composer.render();
-      const gc = document.getElementById('grain'), g = gc.getContext('2d'), id = g.createImageData(gc.width, gc.height), r = rng(Math.floor(t * fps) + 1);
-      for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 18; }
-      g.putImageData(id, 0, 0);
     },
   };
   return D;
